@@ -3,6 +3,7 @@ const session = require("express-session");
 const bcrypt = require("bcryptjs");
 const { v4: uuidv4 } = require("uuid");
 const path = require("path");
+const ExcelJS = require("exceljs");
 const { readOrders, writeOrders } = require("./store");
 
 const PORT = process.env.PORT || 3000;
@@ -20,6 +21,8 @@ const SIZE_PRICES = {
 };
 const PAYMENT_METHODS = ["dinheiro", "pix"];
 const STATUSES = ["pendente", "pago", "cancelado"];
+const PAYMENT_LABELS = { dinheiro: "Dinheiro", pix: "Pix" };
+const STATUS_LABELS = { pendente: "Pendente", pago: "Pago", cancelado: "Cancelado" };
 
 const app = express();
 app.use(express.json());
@@ -114,6 +117,50 @@ app.get("/api/admin/session", (req, res) => {
 app.get("/api/admin/orders", requireAuth, (req, res) => {
   const orders = readOrders().sort((a, b) => (a.createdAt < b.createdAt ? 1 : -1));
   res.json({ orders });
+});
+
+app.get("/api/admin/orders/export", requireAuth, async (req, res) => {
+  const orders = readOrders().sort((a, b) => (a.createdAt < b.createdAt ? 1 : -1));
+
+  const workbook = new ExcelJS.Workbook();
+  const sheet = workbook.addWorksheet("Pedidos");
+
+  sheet.columns = [
+    { header: "Nome completo", key: "fullName", width: 28 },
+    { header: "Celular", key: "phone", width: 18 },
+    { header: "Itens", key: "items", width: 55 },
+    { header: "Forma de pagamento", key: "paymentMethod", width: 18 },
+    { header: "Status", key: "status", width: 14 },
+    { header: "Total", key: "total", width: 14 },
+    { header: "Data/Hora", key: "createdAt", width: 20 },
+  ];
+  sheet.getRow(1).font = { bold: true };
+  sheet.getColumn("total").numFmt = '"R$" #,##0.00';
+
+  orders.forEach((order) => {
+    const itemsText = order.items
+      .map((item) => `${item.quantity}x Camiseta ${item.color} - ${item.size}`)
+      .join("; ");
+    sheet.addRow({
+      fullName: order.fullName,
+      phone: order.phone,
+      items: itemsText,
+      paymentMethod: PAYMENT_LABELS[order.paymentMethod] || order.paymentMethod,
+      status: STATUS_LABELS[order.status] || order.status,
+      total: order.total,
+      createdAt: new Date(order.createdAt).toLocaleString("pt-BR"),
+    });
+  });
+
+  const fileName = `pedidos-ceia-${new Date().toISOString().slice(0, 10)}.xlsx`;
+  res.setHeader(
+    "Content-Type",
+    "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+  );
+  res.setHeader("Content-Disposition", `attachment; filename="${fileName}"`);
+
+  await workbook.xlsx.write(res);
+  res.end();
 });
 
 app.patch("/api/admin/orders/:id", requireAuth, (req, res) => {

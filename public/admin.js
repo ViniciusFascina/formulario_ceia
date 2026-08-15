@@ -4,6 +4,7 @@ const passwordInput = document.getElementById("password");
 const loginBtn = document.getElementById("login-btn");
 const loginError = document.getElementById("login-error");
 const logoutBtn = document.getElementById("logout-btn");
+const exportBtn = document.getElementById("export-btn");
 const ordersList = document.getElementById("orders-list");
 const emptyState = document.getElementById("empty-state");
 const summaryStrip = document.getElementById("summary-strip");
@@ -67,6 +68,34 @@ passwordInput.addEventListener("keydown", (e) => {
 logoutBtn.addEventListener("click", async () => {
   await fetch("/api/admin/logout", { method: "POST" });
   showLogin();
+});
+
+exportBtn.addEventListener("click", async () => {
+  exportBtn.disabled = true;
+  exportBtn.textContent = "Exportando...";
+  try {
+    const res = await fetch("/api/admin/orders/export");
+    if (res.status === 401) {
+      showLogin();
+      return;
+    }
+    if (!res.ok) {
+      alert("Não foi possível exportar os pedidos.");
+      return;
+    }
+    const blob = await res.blob();
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `pedidos-ceia-${new Date().toISOString().slice(0, 10)}.xlsx`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(url);
+  } finally {
+    exportBtn.disabled = false;
+    exportBtn.textContent = "Exportar para Excel";
+  }
 });
 
 async function loadOrders() {
