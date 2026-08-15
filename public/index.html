@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CEIA - Venda de Camisetas</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="page">
+    <header class="hero">
+      <h1>CEIA</h1>
+      <p>Formulário de compra de camisetas</p>
+    </header>
+
+    <div id="error-banner" class="error-banner"></div>
+
+    <form id="order-form" class="card-container">
+      <section class="card">
+        <h2>Seus dados</h2>
+        <div class="field">
+          <label for="fullName">Nome completo</label>
+          <input type="text" id="fullName" name="fullName" required autocomplete="name" />
+        </div>
+        <div class="field">
+          <label for="phone">Celular</label>
+          <input type="tel" id="phone" name="phone" placeholder="(11) 91234-5678" required autocomplete="tel" inputmode="numeric" maxlength="15" />
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>Camisetas</h2>
+        <div class="price-table">
+          <strong>Tabela de preços:</strong> P, M, G e GG — R$ 55,00 &nbsp;|&nbsp; Plus Size (EXG até 56) — R$ 70,00
+        </div>
+
+        <div id="items-container"></div>
+        <button type="button" id="add-item-btn" class="add-item-btn">+ Adicionar camiseta</button>
+
+        <div class="total-row">
+          <span>Total</span>
+          <span id="total-value">R$ 0,00</span>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>Forma de pagamento</h2>
+        <div class="payment-options">
+          <label class="payment-option" data-value="dinheiro">
+            <input type="radio" name="paymentMethod" value="dinheiro" />
+            Dinheiro
+          </label>
+          <label class="payment-option" data-value="pix">
+            <input type="radio" name="paymentMethod" value="pix" />
+            Pix
+          </label>
+        </div>
+
+        <div id="note-dinheiro" class="payment-note cash hidden">
+          A compra só será contabilizada quando o pagamento em dinheiro for efetuado na secretaria da CEIA.
+        </div>
+        <div id="note-pix" class="payment-note pix hidden">
+          Após o pagamento, envie o comprovante do Pix para o WhatsApp
+          <a href="https://wa.me/5511995375284" target="_blank" rel="noopener">(11) 99537-5284 — Marcos Alexandre</a>.
+        </div>
+      </section>
+
+      <button type="submit" class="submit-btn" id="submit-btn">Enviar pedido</button>
+    </form>
+
+    <div id="success-screen" class="card success-screen hidden">
+      <div class="check">✅</div>
+      <h2>Pedido recebido!</h2>
+      <p id="success-message"></p>
+      <div class="success-summary" id="success-summary"></div>
+    </div>
+
+    <footer class="admin-link">
+      <a href="admin.html">Área do organizador</a>
+    </footer>
+  </div>
+
+  <script src="form.js"></script>
+</body>
+</html>

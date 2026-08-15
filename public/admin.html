@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CEIA - Área do organizador</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="page">
+    <div id="login-view" class="card admin-login hidden">
+      <h2>Área do organizador</h2>
+      <div id="login-error" class="error-banner"></div>
+      <div class="field">
+        <label for="password">Senha</label>
+        <input type="password" id="password" autocomplete="current-password" />
+      </div>
+      <button type="button" id="login-btn" class="submit-btn">Entrar</button>
+    </div>
+
+    <div id="dashboard-view" class="hidden">
+      <div class="orders-toolbar">
+        <h1>Pedidos - CEIA</h1>
+        <button id="logout-btn" class="logout-btn">Sair</button>
+      </div>
+
+      <div class="summary-strip" id="summary-strip"></div>
+
+      <div id="orders-list"></div>
+      <div id="empty-state" class="empty-state hidden">Nenhum pedido ainda.</div>
+    </div>
+  </div>
+
+  <script src="admin.js"></script>
+</body>
+</html>
