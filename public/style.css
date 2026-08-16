@@ -327,6 +327,38 @@ select:focus {
   margin-bottom: 4px;
 }
 
+.pix-key-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 8px;
+}
+
+.copy-pix-btn {
+  background: var(--blue-100);
+  color: var(--blue-700);
+  border: 1px solid var(--blue-500);
+  border-radius: 8px;
+  padding: 6px 12px;
+  font-size: 0.82rem;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.copy-pix-btn:hover {
+  background: #ddeaf4;
+}
+
+.copy-pix-btn:disabled {
+  background: var(--green-100);
+  color: var(--green-600);
+  border-color: var(--green-600);
+  cursor: default;
+}
+
 .hidden {
   display: none !important;
 }

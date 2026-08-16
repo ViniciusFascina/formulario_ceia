@@ -132,9 +132,6 @@ document.querySelectorAll(".payment-option").forEach((label) => {
     label.classList.add("selected");
     const input = label.querySelector("input");
     input.checked = true;
-
-    document.getElementById("note-dinheiro").classList.toggle("hidden", input.value !== "dinheiro");
-    document.getElementById("note-pix").classList.toggle("hidden", input.value !== "pix");
   });
 });
 
@@ -196,6 +193,9 @@ form.addEventListener("submit", async (e) => {
   }
 });
 
+const PIX_KEY = "01784363000128";
+const PIX_KEY_FORMATTED = "01.784.363/0001-28";
+
 function showSuccess(order) {
   form.classList.add("hidden");
   const successScreen = document.getElementById("success-screen");
@@ -203,8 +203,38 @@ function showSuccess(order) {
   const successSummary = document.getElementById("success-summary");
 
   if (order.paymentMethod === "pix") {
-    successMessage.innerHTML =
-      'Envie o comprovante do Pix para o WhatsApp <a href="https://wa.me/5511995375284" target="_blank" rel="noopener"><strong>(11) 99537-5284 — Marcos Alexandre</strong></a> para confirmarmos seu pedido.';
+    successMessage.innerHTML = `
+      <div class="pix-key-row">
+        <span>Chave Pix (CNPJ): <strong>${PIX_KEY_FORMATTED}</strong></span>
+        <button type="button" id="copy-pix-key" class="copy-pix-btn">Copiar chave</button>
+      </div>
+      Após o pagamento, envie o comprovante para o WhatsApp
+      <a href="https://wa.me/5511973270010" target="_blank" rel="noopener"><strong>(11) 97327-0010 — Rosa</strong></a>
+      para confirmarmos seu pedido.
+    `;
+
+    const copyBtn = document.getElementById("copy-pix-key");
+    copyBtn.addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText(PIX_KEY);
+      } catch (err) {
+        const textarea = document.createElement("textarea");
+        textarea.value = PIX_KEY;
+        textarea.style.position = "fixed";
+        textarea.style.opacity = "0";
+        document.body.appendChild(textarea);
+        textarea.select();
+        document.execCommand("copy");
+        document.body.removeChild(textarea);
+      }
+      const originalText = copyBtn.textContent;
+      copyBtn.textContent = "Copiado!";
+      copyBtn.disabled = true;
+      setTimeout(() => {
+        copyBtn.textContent = originalText;
+        copyBtn.disabled = false;
+      }, 2000);
+    });
   } else {
     successMessage.textContent =
       "Seu pedido está reservado. Ele só será contabilizado como confirmado após o pagamento em dinheiro na secretaria da CEIA.";
