@@ -54,10 +54,16 @@ function createItemRow() {
   row.innerHTML = `
     <div class="field">
       <label>Cor</label>
-      <select class="item-color">
-        <option value="branca">Branca</option>
-        <option value="preta">Preta</option>
-      </select>
+      <div class="item-color-options">
+        <label class="color-option selected" data-value="branca">
+          <input type="radio" class="item-color" name="color-${rowId}" value="branca" checked />
+          Branca
+        </label>
+        <label class="color-option" data-value="preta">
+          <input type="radio" class="item-color" name="color-${rowId}" value="preta" />
+          Preta
+        </label>
+      </div>
     </div>
     <div class="field">
       <label>Tamanho</label>
@@ -81,7 +87,14 @@ function createItemRow() {
     row.remove();
     updateTotal();
   });
-  row.querySelector(".item-color").addEventListener("change", updateTotal);
+  row.querySelectorAll(".color-option").forEach((label) => {
+    label.addEventListener("click", () => {
+      row.querySelectorAll(".color-option").forEach((l) => l.classList.remove("selected"));
+      label.classList.add("selected");
+      label.querySelector("input").checked = true;
+      updateTotal();
+    });
+  });
   row.querySelector(".item-size").addEventListener("change", updateTotal);
   row.querySelector(".item-qty").addEventListener("input", updateTotal);
 
@@ -91,7 +104,7 @@ function createItemRow() {
 
 function getItems() {
   return Array.from(itemsContainer.querySelectorAll(".item-row")).map((row) => {
-    const color = row.querySelector(".item-color").value;
+    const color = row.querySelector(".item-color:checked").value;
     const size = row.querySelector(".item-size").value;
     const quantity = Math.max(1, parseInt(row.querySelector(".item-qty").value, 10) || 1);
     return { row, color, size, quantity };

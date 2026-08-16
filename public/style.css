@@ -175,6 +175,34 @@ select:focus {
   color: var(--blue-900);
 }
 
+.item-color-options {
+  display: flex;
+  gap: 8px;
+}
+
+.color-option {
+  flex: 1;
+  border: 1px solid var(--gray-200);
+  border-radius: 8px;
+  padding: 8px 10px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 600;
+  font-size: 0.85rem;
+  margin-bottom: 0;
+}
+
+.color-option.selected {
+  border-color: var(--blue-500);
+  background: var(--blue-100);
+}
+
+.color-option input {
+  width: auto;
+}
+
 .payment-options {
   display: flex;
   gap: 12px;
