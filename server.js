@@ -4,7 +4,7 @@ const bcrypt = require("bcryptjs");
 const { v4: uuidv4 } = require("uuid");
 const path = require("path");
 const ExcelJS = require("exceljs");
-const { readOrders, writeOrders } = require("./store");
+const { init, getOrders, createOrder, updateOrderStatus } = require("./store");
 
 const PORT = process.env.PORT || 3000;
 const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || "ceia2026";
@@ -42,7 +42,7 @@ function requireAuth(req, res, next) {
 }
 
 // ---- Public: create order ----
-app.post("/api/orders", (req, res) => {
+app.post("/api/orders", async (req, res) => {
   const { fullName, phone, items, paymentMethod } = req.body || {};
 
   if (!fullName || typeof fullName !== "string" || !fullName.trim()) {
@@ -88,9 +88,7 @@ app.post("/api/orders", (req, res) => {
     createdAt: new Date().toISOString(),
   };
 
-  const orders = readOrders();
-  orders.push(order);
-  writeOrders(orders);
+  await createOrder(order);
 
   res.status(201).json({ order });
 });
@@ -114,13 +112,13 @@ app.get("/api/admin/session", (req, res) => {
 });
 
 // ---- Admin: list & manage orders ----
-app.get("/api/admin/orders", requireAuth, (req, res) => {
-  const orders = readOrders().sort((a, b) => (a.createdAt < b.createdAt ? 1 : -1));
+app.get("/api/admin/orders", requireAuth, async (req, res) => {
+  const orders = await getOrders();
   res.json({ orders });
 });
 
 app.get("/api/admin/orders/export", requireAuth, async (req, res) => {
-  const orders = readOrders().sort((a, b) => (a.createdAt < b.createdAt ? 1 : -1));
+  const orders = await getOrders();
 
   const workbook = new ExcelJS.Workbook();
   const sheet = workbook.addWorksheet("Pedidos");
@@ -163,22 +161,31 @@ app.get("/api/admin/orders/export", requireAuth, async (req, res) => {
   res.end();
 });
 
-app.patch("/api/admin/orders/:id", requireAuth, (req, res) => {
+app.patch("/api/admin/orders/:id", requireAuth, async (req, res) => {
   const { status } = req.body || {};
   if (!STATUSES.includes(status)) {
     return res.status(400).json({ error: "Status inválido." });
   }
-  const orders = readOrders();
-  const order = orders.find((o) => o.id === req.params.id);
+  const order = await updateOrderStatus(req.params.id, status);
   if (!order) return res.status(404).json({ error: "Pedido não encontrado." });
-  order.status = status;
-  writeOrders(orders);
   res.json({ order });
 });
 
-app.listen(PORT, () => {
-  console.log(`CEIA - Formulário de camisetas rodando em http://localhost:${PORT}`);
-  if (!process.env.ADMIN_PASSWORD) {
-    console.log(`Senha padrão do admin: "${ADMIN_PASSWORD}" (defina ADMIN_PASSWORD para alterar)`);
-  }
-});
+init()
+  .then(() => {
+    app.listen(PORT, () => {
+      console.log(`CEIA - Formulário de camisetas rodando em http://localhost:${PORT}`);
+      console.log(
+        process.env.DATABASE_URL
+          ? "Armazenamento: Postgres (DATABASE_URL definida)"
+          : "Armazenamento: arquivo local data/orders.json (defina DATABASE_URL para usar Postgres)"
+      );
+      if (!process.env.ADMIN_PASSWORD) {
+        console.log(`Senha padrão do admin: "${ADMIN_PASSWORD}" (defina ADMIN_PASSWORD para alterar)`);
+      }
+    });
+  })
+  .catch((err) => {
+    console.error("Falha ao inicializar o banco de dados:", err);
+    process.exit(1);
+  });
