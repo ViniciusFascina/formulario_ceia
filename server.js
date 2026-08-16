@@ -17,7 +17,10 @@ const SIZE_PRICES = {
   M: 55,
   G: 55,
   GG: 55,
-  "Plus Size (EXG até 56)": 70,
+  EXG: 70,
+  52: 70,
+  54: 70,
+  56: 70,
 };
 const PAYMENT_METHODS = ["dinheiro", "pix"];
 const STATUSES = ["pendente", "pago", "cancelado"];

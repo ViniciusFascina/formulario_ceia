@@ -3,7 +3,10 @@ const SIZE_PRICES = {
   M: 55,
   G: 55,
   GG: 55,
-  "Plus Size (EXG até 56)": 70,
+  EXG: 70,
+  52: 70,
+  54: 70,
+  56: 70,
 };
 
 const itemsContainer = document.getElementById("items-container");
@@ -72,7 +75,10 @@ function createItemRow() {
         <option value="M">M</option>
         <option value="G">G</option>
         <option value="GG">GG</option>
-        <option value="Plus Size (EXG até 56)">Plus Size (EXG até 56)</option>
+        <option value="EXG">EXG</option>
+        <option value="52">52</option>
+        <option value="54">54</option>
+        <option value="56">56</option>
       </select>
     </div>
     <div class="field">
