@@ -1,35 +1,50 @@
-# Formulário CEIA — Venda de Camisetas
+# Formulário CEIA — T-shirt Orders
 
-Formulário público para venda de camisetas do CEIA + área administrativa para acompanhar e gerenciar os pedidos.
+Public order form + admin panel built for CEIA's T-shirt fundraiser. Buyers place orders online; organizers track payments, update order status and export everything to Excel.
 
-## Como rodar
+_Formulário público de venda de camisetas do CEIA com área administrativa para acompanhar e gerenciar os pedidos._
+
+<!-- Adicione um print aqui: arraste a imagem para este arquivo no GitHub -->
+
+## Features
+
+- **Multi-item orders** — each order can mix colors and sizes, with size-based pricing (regular vs. plus size)
+- **Server-side validation** of every field, item and quantity; totals are always computed on the server
+- **Admin panel** with session login (bcrypt-hashed password, httpOnly cookie)
+- **Order status workflow**: pending → paid / cancelled
+- **Excel export** of all orders (ExcelJS)
+- **Two storage modes**: PostgreSQL when `DATABASE_URL` is set, local JSON file otherwise
+
+## Stack
+
+Node.js · Express · PostgreSQL (`pg`) · express-session · bcryptjs · ExcelJS · vanilla HTML/CSS/JS
+
+## Running locally
 
 ```bash
 npm install
-npm start
+ADMIN_PASSWORD="choose-a-password" npm start
 ```
 
-O site sobe em `http://localhost:3000`.
+- Order form: `http://localhost:3000/`
+- Admin panel: `http://localhost:3000/admin.html`
 
-- Formulário de compra: `http://localhost:3000/`
-- Área do organizador: `http://localhost:3000/admin.html`
+## Environment variables
 
-## Senha da área do organizador
+| Variable | Purpose |
+|---|---|
+| `ADMIN_PASSWORD` | Admin panel password — **always set it in production** |
+| `SESSION_SECRET` | Session signing secret (random per start if unset, which logs everyone out on restart) |
+| `DATABASE_URL` | PostgreSQL connection string; if unset, orders go to `data/orders.json` |
+| `PORT` | HTTP port (default `3000`) |
 
-A senha padrão é `ceia2026`. **Troque antes de usar de verdade**, definindo a variável de ambiente `ADMIN_PASSWORD` ao iniciar o servidor:
+## API
 
-```bash
-ADMIN_PASSWORD="sua-senha-aqui" npm start
-```
-
-## Onde ficam os dados
-
-Os pedidos são salvos em `data/orders.json`. Faça backup desse arquivo periodicamente (ele não é enviado a nenhum lugar automaticamente).
-
-## Regras já implementadas no formulário
-
-- Preço: P, M, G, GG = R$ 55,00; Plus Size (EXG até 56) = R$ 70,00.
-- Pagamento em dinheiro: aviso de que o pedido só é contabilizado após pagamento na secretaria da CEIA.
-- Pagamento via Pix: aviso para enviar o comprovante ao WhatsApp (11) 99537-5284 — Marcos Alexandre.
-- Cada pedido pode ter várias camisetas com cores e tamanhos diferentes.
-- Status de cada pedido: pendente, pago ou cancelado — alterável na área do organizador.
+| Method | Route | Auth |
+|---|---|---|
+| `POST` | `/api/orders` | public |
+| `POST` | `/api/admin/login` · `/api/admin/logout` | — |
+| `GET` | `/api/admin/session` | — |
+| `GET` | `/api/admin/orders` | admin |
+| `GET` | `/api/admin/orders/export` | admin |
+| `PATCH` | `/api/admin/orders/:id` | admin |

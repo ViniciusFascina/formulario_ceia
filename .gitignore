@@ -1,3 +1,4 @@
 node_modules/
 data/orders.json
 .env
+.claude/
